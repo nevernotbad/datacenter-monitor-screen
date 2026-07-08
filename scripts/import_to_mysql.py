@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import logging
 import subprocess
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 WORK_DIR = ROOT / "data" / "processed" / "mysql_import"
+LOG_DIR = ROOT / "logs"
 
 
 def normalize_tsv(source: Path, target: Path) -> None:
@@ -58,7 +60,12 @@ CHARACTER SET utf8mb4
 FIELDS TERMINATED BY '\\t'
 LINES TERMINATED BY '\\n'
 IGNORE 1 LINES
-(ts, hostid, type, mod, value, tag);
+(@ts, hostid, type, mod, value, tag)
+SET
+  ts = @ts,
+  event_time = FROM_UNIXTIME(@ts / 1000),
+  event_date = DATE(FROM_UNIXTIME(@ts / 1000)),
+  event_hour = HOUR(FROM_UNIXTIME(@ts / 1000));
 
 LOAD DATA LOCAL INFILE '{mysql_path(files["pref"])}'
 INTO TABLE pref_tsar
@@ -66,7 +73,12 @@ CHARACTER SET utf8mb4
 FIELDS TERMINATED BY '\\t'
 LINES TERMINATED BY '\\n'
 IGNORE 1 LINES
-(ts, hostid, type, mod, value, tag);
+(@ts, hostid, type, mod, value, tag)
+SET
+  ts = @ts,
+  event_time = FROM_UNIXTIME(@ts / 1000),
+  event_date = DATE(FROM_UNIXTIME(@ts / 1000)),
+  event_hour = HOUR(FROM_UNIXTIME(@ts / 1000));
 """
 
 
@@ -77,7 +89,20 @@ def run_mysql(mysql: str, host: str, port: int, user: str, password: str | None,
     subprocess.run(args, input=sql, text=True, encoding="utf-8", check=True)
 
 
+def configure_logging() -> None:
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        handlers=[
+            logging.FileHandler(LOG_DIR / "mysql_import.log", encoding="utf-8"),
+            logging.StreamHandler(),
+        ],
+    )
+
+
 def main() -> None:
+    configure_logging()
     parser = argparse.ArgumentParser(description="Import datacenter monitor raw TSV files into MySQL.")
     parser.add_argument("--mysql", default="mysql", help="mysql executable path")
     parser.add_argument("--host", default="127.0.0.1")
@@ -93,6 +118,7 @@ def main() -> None:
         "disk": WORK_DIR / "disk_tsar.tsv",
         "pref": WORK_DIR / "pref_tsar.tsv",
     }
+    logging.info("normalizing raw dat files for mysql import")
     normalize_tsv(RAW_DIR / "host_detail.dat", files["host"])
     normalize_tsv(RAW_DIR / "mod_detail.dat", files["mod"])
     normalize_tsv(RAW_DIR / "disk_tsar.dat", files["disk"])
@@ -103,17 +129,14 @@ def main() -> None:
     refresh_sql = (ROOT / "sql" / "refresh_summary.sql").read_text(encoding="utf-8").replace(
         "USE datacenter_monitor;", f"USE `{args.database}`;"
     )
-    check_sql = """
-SELECT 'host_detail' AS table_name, COUNT(*) AS row_count FROM host_detail
-UNION ALL SELECT 'mod_detail', COUNT(*) FROM mod_detail
-UNION ALL SELECT 'disk_tsar', COUNT(*) FROM disk_tsar
-UNION ALL SELECT 'pref_tsar', COUNT(*) FROM pref_tsar
-UNION ALL SELECT 'tsar_detail(view)', COUNT(*) FROM tsar_detail;
-"""
+    check_sql = (ROOT / "sql" / "quality_checks.sql").read_text(encoding="utf-8").replace(
+        "USE datacenter_monitor;", f"USE `{args.database}`;"
+    )
+    logging.info("executing schema, load, summary refresh and quality checks")
     run_mysql(args.mysql, args.host, args.port, args.user, args.password, schema_sql + load_sql + refresh_sql + check_sql)
-    print("MySQL import and summary refresh completed.")
+    logging.info("mysql import and summary refresh completed")
+    print("MySQL import and summary refresh completed. See logs/mysql_import.log")
 
 
 if __name__ == "__main__":
     main()
-

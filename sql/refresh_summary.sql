@@ -4,14 +4,15 @@ DROP TABLE IF EXISTS dc_alert_events;
 DROP TABLE IF EXISTS dc_disk_host_summary;
 DROP TABLE IF EXISTS dc_idc_summary;
 DROP TABLE IF EXISTS dc_host_latest_status;
+DROP TABLE IF EXISTS dc_disk_daily_summary;
 DROP TABLE IF EXISTS dc_disk_hourly_summary;
 DROP TABLE IF EXISTS dc_pref_daily_summary;
 DROP TABLE IF EXISTS dc_pref_hourly_summary;
 
 CREATE TABLE dc_pref_hourly_summary AS
 SELECT
-  DATE(FROM_UNIXTIME(ts / 1000)) AS dt,
-  HOUR(FROM_UNIXTIME(ts / 1000)) AS hour_of_day,
+  event_date AS dt,
+  event_hour AS hour_of_day,
   hostid,
   mod,
   ROUND(AVG(value), 2) AS avg_value,
@@ -19,14 +20,14 @@ SELECT
   ROUND(MIN(value), 2) AS min_value,
   COUNT(*) AS sample_cnt
 FROM pref_tsar
-GROUP BY dt, hour_of_day, hostid, mod;
+GROUP BY event_date, event_hour, hostid, mod;
 
 ALTER TABLE dc_pref_hourly_summary
   ADD KEY idx_pref_hour_host_mod (dt, hour_of_day, hostid, mod);
 
 CREATE TABLE dc_pref_daily_summary AS
 SELECT
-  DATE(FROM_UNIXTIME(ts / 1000)) AS dt,
+  event_date AS dt,
   hostid,
   mod,
   ROUND(AVG(value), 2) AS avg_value,
@@ -34,15 +35,15 @@ SELECT
   ROUND(MIN(value), 2) AS min_value,
   COUNT(*) AS hourly_sample_cnt
 FROM pref_tsar
-GROUP BY dt, hostid, mod;
+GROUP BY event_date, hostid, mod;
 
 ALTER TABLE dc_pref_daily_summary
   ADD KEY idx_pref_day_host_mod (dt, hostid, mod);
 
 CREATE TABLE dc_disk_hourly_summary AS
 SELECT
-  DATE(FROM_UNIXTIME(ts / 1000)) AS dt,
-  HOUR(FROM_UNIXTIME(ts / 1000)) AS hour_of_day,
+  event_date AS dt,
+  event_hour AS hour_of_day,
   hostid,
   mod,
   ROUND(AVG(value), 2) AS avg_value,
@@ -50,10 +51,25 @@ SELECT
   ROUND(MIN(value), 2) AS min_value,
   COUNT(*) AS sample_cnt
 FROM disk_tsar
-GROUP BY dt, hour_of_day, hostid, mod;
+GROUP BY event_date, event_hour, hostid, mod;
 
 ALTER TABLE dc_disk_hourly_summary
   ADD KEY idx_disk_hour_host_mod (dt, hour_of_day, hostid, mod);
+
+CREATE TABLE dc_disk_daily_summary AS
+SELECT
+  event_date AS dt,
+  hostid,
+  mod,
+  ROUND(AVG(value), 2) AS avg_value,
+  ROUND(MAX(value), 2) AS max_value,
+  ROUND(MIN(value), 2) AS min_value,
+  COUNT(*) AS hourly_sample_cnt
+FROM disk_tsar
+GROUP BY event_date, hostid, mod;
+
+ALTER TABLE dc_disk_daily_summary
+  ADD KEY idx_disk_day_host_mod (dt, hostid, mod);
 
 CREATE TABLE dc_host_latest_status AS
 SELECT
@@ -162,4 +178,3 @@ FROM (
 ALTER TABLE dc_alert_events
   ADD PRIMARY KEY (alert_id),
   ADD KEY idx_alert_level (alert_level);
-

@@ -1,5 +1,8 @@
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $BundledPython = "C:\Users\a\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
+$Node = (Get-Command node -ErrorAction SilentlyContinue).Source
+$NpmCmd = (Get-Command npm.cmd -ErrorAction SilentlyContinue).Source
+$Npm = if ($NpmCmd) { $NpmCmd } else { (Get-Command npm -ErrorAction SilentlyContinue).Source }
 
 if (Test-Path -LiteralPath $BundledPython) {
   $Python = $BundledPython
@@ -11,9 +14,21 @@ if (-not $Python) {
   $Python = (Get-Command py -ErrorAction SilentlyContinue).Source
 }
 
-if (-not $Python) {
-  throw "未找到 Python。请先安装 Python，或在项目根目录运行任意静态服务器。"
+Set-Location $ProjectRoot
+
+if ($Node) {
+  & $Node .\scripts\sync_public_data.mjs
 }
 
-Set-Location $ProjectRoot
-& $Python -m http.server 8088
+if ($Npm -and (Test-Path -LiteralPath ".\node_modules\vite")) {
+  & $Npm run dev
+  exit $LASTEXITCODE
+}
+
+if ($Python -and (Test-Path -LiteralPath ".\dist\index.html")) {
+  Set-Location (Join-Path $ProjectRoot "dist")
+  & $Python -m http.server 8089
+  exit $LASTEXITCODE
+}
+
+throw "未检测到 node_modules/vite 或 dist/index.html。请先运行 npm install，然后执行 npm run dev。"

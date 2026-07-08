@@ -1,124 +1,14 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="大数据专题作业2：数据中心运行监控大屏" />
     <title>SEA DATA LAB · NOC</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="src/styles.css" />
-    <script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three/build/three.min.js"></script>
   </head>
   <body data-theme="deep-sea">
-    <canvas id="space-bg" aria-hidden="true"></canvas>
-
-    <div id="viewport" class="viewport">
-      <main id="stage" class="stage">
-        <header class="noc-header">
-          <div class="brand">
-            <div class="brand-mark">SD</div>
-            <div>
-              <h1>SEA DATA LAB · NOC</h1>
-              <p>数据中心运行监控指挥中心 / 2026 生产实习专题</p>
-            </div>
-          </div>
-
-          <div class="clock-block">
-            <span id="date-label">2026-07-08 周三</span>
-            <strong id="clock-label">--:--:--</strong>
-          </div>
-
-          <div class="header-actions">
-            <label class="theme-picker">
-              <span>主题</span>
-              <select id="theme-select">
-                <option value="deep-sea">深海青蓝</option>
-                <option value="amber-noc">琥珀暖光</option>
-                <option value="ice-light">云白天青</option>
-              </select>
-            </label>
-            <button id="refresh-btn" type="button">刷新</button>
-            <button id="pause-btn" type="button">暂停</button>
-            <button id="fullscreen-btn" type="button">全屏</button>
-          </div>
-        </header>
-
-        <section id="kpi-strip" class="kpi-strip"></section>
-
-        <section class="dashboard-grid">
-          <article class="panel panel-idc">
-            <div class="panel-head"><span>机房容量分布</span><b>IDC DISTRIBUTION</b></div>
-            <div id="idc-pie" class="chart"></div>
-          </article>
-
-          <article class="panel panel-model">
-            <div class="panel-head"><span>硬件型号分布</span><b>SERVER MODELS</b></div>
-            <div id="model-rose" class="chart"></div>
-          </article>
-
-          <article class="panel panel-rank">
-            <div class="panel-head"><span>主机风险排行 TOP10</span><b>RISK RANKING</b></div>
-            <div id="host-risk" class="chart"></div>
-          </article>
-
-          <article class="panel panel-main">
-            <div class="panel-head">
-              <span>核心指标 24H 时序</span>
-              <b id="timeline-label">CPU / MEM / LOAD</b>
-            </div>
-            <div id="core-trend" class="chart"></div>
-          </article>
-
-          <article class="panel panel-health">
-            <div class="panel-head"><span>今日健康仪表</span><b>HEALTH SCORE</b></div>
-            <div id="health-gauge" class="chart"></div>
-          </article>
-
-          <article class="panel panel-heat">
-            <div class="panel-head"><span>主机健康矩阵</span><b>20 HOSTS · 4×5</b></div>
-            <div id="host-matrix" class="host-matrix"></div>
-          </article>
-
-          <article class="panel panel-network">
-            <div class="panel-head"><span>网络吞吐 24H</span><b>NET I/O STACKED</b></div>
-            <div id="network-trend" class="chart"></div>
-          </article>
-
-          <article class="panel panel-disk">
-            <div class="panel-head"><span>磁盘读写 TOP10</span><b>DISK R/W · MB/s</b></div>
-            <div id="disk-top" class="chart"></div>
-          </article>
-
-          <article class="panel panel-alert">
-            <div class="panel-head"><span>实时告警流</span><b id="alert-count">0 EVENTS</b></div>
-            <div id="alert-stream" class="alert-stream"></div>
-          </article>
-        </section>
-
-        <footer class="data-ticker">
-          <span>LIVE DATA FLOW</span>
-          <div id="ticker-track" class="ticker-track"></div>
-          <span id="refresh-state">AUTO 4s</span>
-        </footer>
-      </main>
-    </div>
-
-    <div id="loading" class="loading">
-      <div class="loading-card">
-        <strong>SEA DATA LAB</strong>
-        <span>正在装载四张明细数据并构建监控模型...</span>
-      </div>
-    </div>
-
-    <dialog id="alert-dialog" class="alert-dialog">
-      <form method="dialog">
-        <button class="dialog-close">×</button>
-      </form>
-      <h2 id="dialog-title">告警详情</h2>
-      <p id="dialog-body"></p>
-    </dialog>
-
-    <script src="src/app.js"></script>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

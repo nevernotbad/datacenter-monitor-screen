@@ -475,12 +475,21 @@ select:hover { border-color: var(--line-hot); box-shadow: 0 0 12px color-mix(in 
 @media (max-width: 980px) {
   html,
   body {
-    overflow: auto;
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  #app {
+    min-height: 100vh;
   }
 
   .viewport {
     position: static;
     display: block;
+    min-height: 100vh;
+    overflow: visible;
   }
 
   .stage {
@@ -495,6 +504,7 @@ select:hover { border-color: var(--line-hot); box-shadow: 0 0 12px color-mix(in 
     --stage-left: 0px;
     --stage-top: 0px;
     padding: 10px;
+    overflow: visible;
   }
 
   .noc-header,

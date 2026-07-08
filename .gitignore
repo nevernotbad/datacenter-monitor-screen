@@ -26,6 +26,7 @@ out/
 
 # Generated data and local database files
 data/processed/
+public/data/raw/
 *.sqlite
 *.sqlite3
 *.db
