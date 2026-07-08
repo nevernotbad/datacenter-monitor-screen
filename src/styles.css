@@ -91,21 +91,23 @@ body {
 .viewport {
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: center;
   overflow: hidden;
 }
 
 .stage {
-  position: relative;
+  position: absolute;
+  left: var(--stage-left, 0px);
+  top: var(--stage-top, 0px);
   width: 1920px;
   height: 1080px;
   padding: 16px 18px 14px;
-  transform-origin: center center;
+  transform: scale(var(--stage-scale, 1));
+  transform-origin: left top;
   background:
     linear-gradient(rgba(0, 232, 255, 0.045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(0, 232, 255, 0.045) 1px, transparent 1px);
   background-size: 42px 42px;
+  will-change: transform, left, top;
 }
 
 .stage::before {
@@ -313,8 +315,16 @@ select:hover { border-color: var(--line-hot); box-shadow: 0 0 12px color-mix(in 
 }
 
 .host-cell {
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
   border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
   background: color-mix(in srgb, var(--good) 38%, transparent);
   font-family: Consolas, monospace;
@@ -324,7 +334,17 @@ select:hover { border-color: var(--line-hot); box-shadow: 0 0 12px color-mix(in 
 }
 .host-cell.warn { background: color-mix(in srgb, var(--warn) 60%, transparent); color: #211504; }
 .host-cell.bad { background: color-mix(in srgb, var(--bad) 68%, transparent); color: #fff; animation: pulse-bad 1.4s ease-in-out infinite; }
-.host-cell small { display: block; font-size: 10px; opacity: 0.76; font-weight: 600; }
+.host-cell span,
+.host-cell small {
+  display: block;
+  max-width: 100%;
+  line-height: 1.05;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.host-cell span { font-size: 13px; }
+.host-cell small { font-size: 10px; opacity: 0.76; font-weight: 600; }
 
 .alert-stream {
   height: calc(100% - 36px);
@@ -464,10 +484,16 @@ select:hover { border-color: var(--line-hot); box-shadow: 0 0 12px color-mix(in 
   }
 
   .stage {
+    position: relative;
+    left: auto;
+    top: auto;
     width: 100%;
     height: auto;
     min-height: 100vh;
     transform: none !important;
+    --stage-scale: 1;
+    --stage-left: 0px;
+    --stage-top: 0px;
     padding: 10px;
   }
 

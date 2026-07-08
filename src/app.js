@@ -19,6 +19,7 @@ const state = {
   intervalMs: 4000,
   timer: null,
   charts: new Map(),
+  resizeRaf: 0,
 };
 
 const colors = () => {
@@ -258,8 +259,24 @@ function levelWeight(level) {
 }
 
 function setStageScale() {
-  const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-  $('stage').style.transform = `scale(${scale})`;
+  const stage = $('stage');
+  if (window.matchMedia('(max-width: 980px)').matches) {
+    stage.style.removeProperty('--stage-scale');
+    stage.style.removeProperty('--stage-left');
+    stage.style.removeProperty('--stage-top');
+    return;
+  }
+
+  const safeGap = 8;
+  const availableWidth = Math.max(320, window.innerWidth - safeGap * 2);
+  const availableHeight = Math.max(240, window.innerHeight - safeGap * 2);
+  const scale = Math.min(availableWidth / 1920, availableHeight / 1080);
+  const left = Math.max(safeGap, (window.innerWidth - 1920 * scale) / 2);
+  const top = Math.max(safeGap, (window.innerHeight - 1080 * scale) / 2);
+
+  stage.style.setProperty('--stage-scale', scale.toFixed(5));
+  stage.style.setProperty('--stage-left', `${left.toFixed(2)}px`);
+  stage.style.setProperty('--stage-top', `${top.toFixed(2)}px`);
 }
 
 function getChart(id) {
@@ -486,7 +503,7 @@ function renderHostMatrix(hosts) {
   $('host-matrix').innerHTML = hosts.map((host) => {
     const cls = host.risk >= 78 ? 'bad' : host.risk >= 58 ? 'warn' : '';
     return `<button type="button" class="host-cell ${cls}" title="${host.hostname} CPU ${fmt(host.cpu)}% / 内存 ${fmt(host.memory)}%">
-      ${host.hostid.replace('host', 'H')}<small>${fmt(host.health, 0)}分</small>
+      <span>${host.hostid.replace('host', 'H')}</span><small>${fmt(host.health, 0)}分</small>
     </button>`;
   }).join('');
 }
@@ -706,8 +723,12 @@ function bindControls() {
     else document.exitFullscreen();
   });
   window.addEventListener('resize', () => {
-    setStageScale();
-    state.charts.forEach((chart) => chart.resize());
+    window.cancelAnimationFrame(state.resizeRaf);
+    state.resizeRaf = window.requestAnimationFrame(() => {
+      setStageScale();
+      state.charts.forEach((chart) => chart.resize());
+      if (!window.echarts && state.model) render(buildFrame(state.frameIndex));
+    });
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) window.clearInterval(state.timer);
