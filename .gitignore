@@ -1,0 +1,9 @@
+data/processed/mysql_import/
+*.log
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
+.env
+.env.*
+

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>数据中心运行监控大屏</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <main class="screen">
+      <header class="screen-header">
+        <div class="header-side">
+          <span class="status-dot"></span>
+          <span id="latest-time">加载中</span>
+        </div>
+        <div class="title-block">
+          <h1>数据中心运行监控大屏</h1>
+          <p>Data Center Operation Monitor</p>
+        </div>
+        <div class="header-side right">
+          <span id="source-count">4 张明细表</span>
+          <span id="clock"></span>
+        </div>
+      </header>
+
+      <section id="kpi-grid" class="kpi-grid"></section>
+
+      <section class="dashboard-grid">
+        <article class="panel left-top">
+          <div class="panel-title"><span>机房健康排行</span><b>IDC HEALTH</b></div>
+          <div id="idc-health" class="idc-list"></div>
+        </article>
+
+        <article class="panel left-mid">
+          <div class="panel-title"><span>磁盘风险 Top10</span><b>DISK UTIL</b></div>
+          <canvas id="disk-chart" height="250"></canvas>
+        </article>
+
+        <article class="panel left-bottom">
+          <div class="panel-title"><span>指标分类</span><b>METRICS</b></div>
+          <canvas id="metric-chart" height="210"></canvas>
+        </article>
+
+        <article class="panel center-top">
+          <div class="panel-title"><span>最近 24 小时资源趋势</span><b>CPU / MEMORY / LOAD</b></div>
+          <canvas id="trend-chart" height="430"></canvas>
+        </article>
+
+        <article class="panel center-bottom">
+          <div class="panel-title"><span>主机负载排行</span><b>HOST RANKING</b></div>
+          <div id="host-table" class="host-table"></div>
+        </article>
+
+        <article class="panel right-top">
+          <div class="panel-title"><span>运行指标</span><b>GAUGES</b></div>
+          <div id="gauge-grid" class="gauge-grid"></div>
+        </article>
+
+        <article class="panel right-mid">
+          <div class="panel-title"><span>实时告警</span><b>ALERTS</b></div>
+          <div id="alert-list" class="alert-list"></div>
+        </article>
+
+        <article class="panel right-bottom">
+          <div class="panel-title"><span>采集流水</span><b>DATA FLOW</b></div>
+          <div id="flow-list" class="flow-list"></div>
+        </article>
+      </section>
+    </main>
+
+    <div id="loading" class="loading">正在读取四张明细数据...</div>
+    <script src="src/app.js"></script>
+  </body>
+</html>
+
