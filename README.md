@@ -6,8 +6,11 @@
 
 - 读取 `host_detail.dat`、`mod_detail.dat`、`disk_tsar.dat`、`pref_tsar.dat` 四张明细数据。
 - 提供 MySQL 建表、导入、汇总 SQL，包含原始明细表、统一视图和大屏汇总表。
-- PC 端大屏展示主机总数、机房数量、平均 CPU、内存使用率、活跃告警。
-- 展示最近 24 小时 CPU / 内存 / 负载趋势、机房健康排行、磁盘风险 Top10、主机负载排行、指标分类和告警列表。
+- PC 端大屏采用固定 1920×1080 舞台并按窗口等比缩放，适合投屏和截图。
+- 优先使用 ECharts 渲染折线图、环形图、玫瑰图、排行柱状图和仪表盘；如果离线或 CDN 不可用，会自动切换到 Canvas 自绘图表。
+- 使用 Three.js 优先渲染动态粒子背景；如果 Three.js 不可用，会自动切换到 Canvas 粒子背景。
+- 展示最近 24 小时 CPU / 内存 / 负载趋势、网络吞吐趋势、机房容量分布、硬件型号分布、磁盘读写 TOP10、主机风险排行、健康仪表、主机健康矩阵和实时告警流。
+- 支持三套主题、手动刷新、暂停/播放、全屏展示、键盘快捷键和自动时间片播放。
 - 页面带移动端自适应布局，可作为选做项展示。
 
 ## 项目结构
@@ -41,7 +44,13 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start_server.ps1
 http://localhost:8088
 ```
 
-说明：页面通过 `fetch` 读取 `data/raw/*.dat`，所以建议用本地服务器打开，不要直接双击 `index.html`。
+说明：页面通过 `fetch` 读取 `data/raw/*.dat`，所以建议用本地服务器打开，不要直接双击 `index.html`。若电脑不能访问 CDN，页面仍会使用内置 Canvas fallback 正常展示。
+
+快捷键：
+
+- `F`：进入/退出全屏
+- `R`：推进到下一帧数据
+- `Space`：暂停/播放自动刷新
 
 ## 导入 MySQL
 
@@ -82,4 +91,3 @@ git commit -m "feat: build datacenter monitor dashboard"
 ```
 
 推送到 GitHub 后，把仓库地址填写到作业统计表即可。
-
